@@ -43,6 +43,12 @@ class CategoryRepository extends ServiceEntityRepository
 
     public function findAllCategoryOrderAlphabetical(string $order= 'ASC'): array
     {
+        $order = strtoupper($order);
+
+        if (!in_array($order, ['ASC', 'DESC'], true)) {
+            throw new \InvalidArgumentException('Invalid sorting direction.');
+        }
+
         return $this->createQueryBuilder('c')
             ->orderBy('c.name', $order)
             ->getQuery()
