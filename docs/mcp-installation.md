@@ -106,3 +106,16 @@ Arguments Inspector : `{"author":"Stephen King","category":"Polar","yearFrom":20
 Prompt Copilot : « Quels livres de Stephen King classés Polar ont été publiés après 2010 ? Utilise search_books. » Vérifier les arguments et l'appel réel.
 
 Le Tool expose uniquement id, title, author, year, categories ; ni utilisateur, ni couverture, ni sérialisation directe des entités. Le Repository sélectionne d'abord les livres avec la limite, puis hydrate toutes les catégories par une jointure non limitée sur leurs identifiants. Au plus deux requêtes SELECT pour cette recherche sur une base sans chargements supplémentaires spécifiques ; aucune requête de catégories par livre. L'ordre des livres est préservé. Vérifier le nombre de requêtes via les logs/profiler locaux.
+
+## 7. Contrat JSON Schema et portabilité
+
+Avec mcp/sdk v0.9.0, les paramètres PHP nullable sont normalement décrits par un tableau de types JSON Schema. Inspector signale un risque de portabilité, pas une violation de JSON Schema. Les attributs Schema(definition: ...) de BookTool remplacent ces tableaux par des branches anyOf, sans changer les signatures PHP ni le caractère facultatif des paramètres. Les contraintes de longueur et les bornes numériques sont exposées. Le DTO reste responsable des invariants métier (notamment les chaînes vides après trim et la cohérence des années). Les longueurs du schéma s'appliquent aux chaînes brutes avant normalisation. anyOf améliore la compatibilité avec certains clients mais ne garantit pas la prise en charge universelle de null.
+
+```bash
+composer show mcp/sdk
+php bin/phpunit tests/Mcp/Tool/BookToolSchemaTest.php
+php bin/phpunit tests/Mcp/Tool/BookToolTest.php
+php bin/console cache:clear
+``
+
+Redémarrer Symfony, reconnecter Inspector et relancer List Tools. Vérifier la disparition des cinq avertissements concernant les tableaux type, les contraintes exposées, les appels sans filtre et avec null explicite, ainsi que les erreurs pour une limite excessive et des années inversées. Dans VS Code, utiliser MCP: Reset Cached Tools, redémarrer le serveur MCP et ouvrir une nouvelle conversation Agent si nécessaire. Rejouer les scénarios fonctionnels. Ne pas supprimer la validation serveur même lorsque le client contrôle le schéma.
