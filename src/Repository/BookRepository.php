@@ -2,7 +2,9 @@
 
 namespace App\Repository;
 
+use App\DTO\BookSearchCriteria;
 use App\Entity\Book;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -96,5 +98,58 @@ class BookRepository extends ServiceEntityRepository
             ->orderBy('b.id')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * All supplied criteria are combined with AND.
+     *
+     * @return list<Book>
+     */
+    public function search(BookSearchCriteria $criteria): array
+    {
+        $qb = $this->createQueryBuilder('b');
+
+        if (null !== $criteria->title) {
+            $qb->andWhere("LOWER(b.title) LIKE :title ESCAPE '!'")
+                ->setParameter('title', self::containsPattern($criteria->title));
+        }
+
+        if (null !== $criteria->author) {
+            $qb->andWhere("LOWER(b.author) LIKE :author ESCAPE '!'")
+                ->setParameter('author', self::containsPattern($criteria->author));
+        }
+
+        if (null !== $criteria->category) {
+            // Select books, not collection rows: DISTINCT also handles duplicate category names.
+            $qb->distinct()
+                ->innerJoin('b.categories', 'searchCategory')
+                ->andWhere('LOWER(searchCategory.name) = :category')
+                ->setParameter('category', mb_strtolower($criteria->category));
+        }
+
+        if (null !== $criteria->yearFrom) {
+            $qb->andWhere('b.publishAt >= :yearFrom')
+                ->setParameter('yearFrom', new \DateTimeImmutable(sprintf('%04d-01-01', $criteria->yearFrom)), Types::DATETIME_IMMUTABLE);
+        }
+
+        if (null !== $criteria->yearTo) {
+            // Exclusive start of the following year includes the entirety of yearTo.
+            $qb->andWhere('b.publishAt < :yearTo')
+                ->setParameter('yearTo', new \DateTimeImmutable(sprintf('%04d-01-01', $criteria->yearTo + 1)), Types::DATETIME_IMMUTABLE);
+        }
+
+        return $qb
+            ->orderBy('b.publishAt', 'DESC')
+            ->addOrderBy('b.title', 'ASC')
+            ->addOrderBy('b.id', 'ASC')
+            ->setMaxResults($criteria->limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    private static function containsPattern(string $value): string
+    {
+        // Treat user-supplied LIKE metacharacters as literal characters.
+        return '%'.strtr(mb_strtolower($value), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
     }
 }
