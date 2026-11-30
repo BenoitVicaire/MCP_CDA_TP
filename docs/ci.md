@@ -1,6 +1,6 @@
 # Intégration continue GitHub Actions
 
-Le workflow [CI Symfony](../.github/workflows/ci.yml) s'exécute sur les pull requests ciblant main, les push vers main et à la demande. Les permissions du jeton sont limitées à contents: read ; le checkout ne conserve pas ses identifiants. Les actions sont référencées par SHA de commit, avec leur version en commentaire. Aucun déploiement n'est réalisé.
+Le workflow [CI Symfony](../.github/workflows/ci.yml) s'exécute sur les pull requests ciblant main ou pedagogie/starter, les push vers ces branches et à la demande. Les permissions du jeton sont limitées à contents: read ; le checkout ne conserve pas ses identifiants. Les actions sont référencées par SHA de commit, avec leur version en commentaire. Aucun déploiement n'est réalisé.
 
 ## Environnement
 
@@ -12,7 +12,7 @@ Runner Ubuntu 24.04, PHP 8.5, Composer 2 et service MySQL 8.4 temporaire. Le por
 2. Installation depuis composer.lock et contrôle des prérequis PHP.
 3. Génération des clés JWT, lint YAML et conteneur, découverte MCP.
 4. Migration initiale et validation du mapping/schéma.
-5. Suite PHPUnit (référence locale : 107 tests, 360 assertions).
+5. Suite PHPUnit du socle et test de diagnostic ping ; les tests des deux Tools métier seront écrits pendant les TP.
 6. Chargement du catalogue de fixtures sur la base de test jetable.
 7. Smoke test du transport MCP avec le serveur PHP local : initialize valide HTTP 200 avec identifiant de session, Host interdit HTTP 403, Origin interdite HTTP 403, absence d'identifiant de session sur les refus.
 
@@ -20,6 +20,6 @@ Tout échec fait échouer le job. Le smoke test ne remplace pas les scénarios f
 
 La version PHP 8.5 est la référence validée localement. Les tags PHP/Composer/MySQL autorisent les correctifs de maintenance ; les dépendances applicatives restent verrouillées. Cette première CI ne prétend pas valider PHP 8.4, la livraison de mails ou un déploiement public.
 
-## Validation de la PR
+## Validation des travaux
 
-Ouvrir l'onglet Checks ou Actions sur GitHub, consulter la première exécution et analyser tout échec avant merge. Configurer ensuite la protection de main (ou un ruleset selon les possibilités du repository) avec le job PHP 8.5 / MySQL 8.4 comme contrôle obligatoire. Cette protection est une configuration GitHub distincte du YAML.
+Ouvrir l'onglet Checks ou Actions sur GitHub, consulter la première exécution et analyser tout échec avant merge. Ne pas fusionner le starter dans main. La CI valide le socle et le transport, pas la réalisation des deux Tools métier.

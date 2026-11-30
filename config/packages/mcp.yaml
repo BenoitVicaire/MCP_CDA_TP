@@ -12,5 +12,5 @@ mcp:
                 allowed_origins: []
             registry:
                 tools:
-                    - 'App\Mcp\Tool\CategoryTool'
-                    - 'App\Mcp\Tool\BookTool'
+                    # TP : ajouter explicitement les classes développées.
+                    - 'App\Mcp\Tool\StarterTool'

@@ -7,7 +7,7 @@ PHP 8.5 (version de référence validée localement : 8.5.12), Composer 2, Git, 
 ## 1. Cloner le projet
 
 ~~~bash
-git clone https://github.com/evaluationWeb/experimentation_mcp_cda.git
+git clone --branch pedagogie/starter --single-branch https://github.com/evaluationWeb/experimentation_mcp_cda.git
 cd experimentation_mcp_cda
 ~~~
 
@@ -94,7 +94,7 @@ php bin/console debug:mcp
 php bin/phpunit
 ~~~
 
-Référence actuelle PR #10 : 107 tests et 360 assertions (environnement natif ; suite également validée avec MySQL Docker). Le transport doit être Streamable HTTP uniquement ; seuls list_categories et search_books doivent être exposés. Vérifier la configuration Host/Origin et rejouer les appels Inspector documentés dans mcp-security.md.
+Sur le starter, la suite du socle et le test ping doivent réussir. Seul ping est exposé initialement en Streamable HTTP ; list_categories et search_books seront développés pendant les TP.
 
 ## 7. Démarrage
 
@@ -106,7 +106,9 @@ Vérifier que le serveur écoute exclusivement sur la boucle locale, sans tunnel
 
 ## Validation de la reproductibilité (mainteneur)
 
-Exécuter cette procédure dans un second clone propre, sans copier vendor, var, les migrations locales ni les clés JWT de l'installation existante. Créer des bases dédiées et de nouveaux fichiers locaux. Vérifier 50 livres et 11 catégories, 107 tests et 360 assertions, et les contrôles HTTP décrits dans mcp-security.md. Rejouer cette validation après toute modification des dépendances ou de l'installation. Aucune clé PEM ni fichier .env.*.local ne doit être ajouté au commit.
+Les résultats historiques ci-dessous concernent la solution complète, pas le nombre de tests du starter.
+
+Exécuter cette procédure dans un second clone propre, sans copier vendor, var, les migrations locales ni les clés JWT de l'installation existante. Créer des bases dédiées et de nouveaux fichiers locaux. Vérifier 50 livres et 11 catégories, la réussite de la suite du starter, et les contrôles HTTP décrits dans mcp-security.md. Rejouer cette validation après toute modification des dépendances ou de l'installation. Aucune clé PEM ni fichier .env.*.local ne doit être ajouté au commit.
 
 ### Résultat de référence — 30 novembre 2026
 

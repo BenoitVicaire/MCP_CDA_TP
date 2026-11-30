@@ -1,23 +1,31 @@
-# Catalogue de livres — expérimentation MCP CDA
+# Catalogue de livres — starter pédagogique MCP CDA
 
-Projet pédagogique Symfony 8.1 / API Platform 5, avec deux Tools MCP en lecture seule (`list_categories` et `search_books`). Usage local uniquement ; aucune exposition publique du serveur MCP.
+Branche de travail des apprenants, issue du tag v1.0.0. Le socle Symfony 8.1 / API Platform 5, les repositories, DTO, migrations, fixtures, sécurité REST et dépendances verrouillées sont fournis. Le serveur MCP est local uniquement.
 
-## Installation
+## Démarrer
 
-Suivre [la procédure depuis un clone vierge](docs/installation.md) : prérequis, variables locales, dépendances Composer, clés JWT, base dédiée, fixtures et tests.
+```bash
+git clone --branch pedagogie/starter --single-branch https://github.com/evaluationWeb/experimentation_mcp_cda.git
+cd experimentation_mcp_cda
+```
 
-- [Installation et utilisation MCP](docs/mcp-installation.md)
-- [Contrats et sécurité MCP](docs/mcp-security.md)
-- [Recherche multicritère et tests Doctrine](docs/book-search.md)
+Suivre [l'installation](docs/installation.md), ou [Docker](docs/docker.md), puis [la prise en main MCP](docs/mcp-installation.md). Le catalogue de référence contient 50 livres et 11 catégories.
+
+## Progression
+
+| TP | Travail |
+|---|---|
+| 1 | Découvrir le transport et la configuration ; appeler ping avec Inspector. |
+| 2 | Développer list_categories dans CategoryTool et écrire ses tests. |
+| 3 | Développer search_books dans BookTool, réutiliser le DTO et le repository. |
+| 4 | Connecter Copilot, renforcer les contrats, tester les erreurs et auditer le transport. Retirer ping et son test en fin de parcours. |
+
+Le registre initial expose uniquement ping. Les classes CategoryTool et BookTool sont des squelettes sans attribut MCP ni méthode exposée. Ajouter chaque classe au registre seulement quand elle est opérationnelle. Ne jamais utiliser un registre wildcard, ni désactiver les restrictions Host/Origin.
+
+- [Contrat de recherche et tests Doctrine](docs/book-search.md)
+- [Fixtures](docs/fixtures-mcp.md)
 - [Sécurité REST](docs/rest-security.md)
-- [Catalogue de fixtures](docs/fixtures-mcp.md)
+- [Sécurité MCP](docs/mcp-security.md)
+- [CI du starter](docs/ci.md)
 
-Le catalogue de référence contient 50 livres et 11 catégories. Ne jamais charger les fixtures ni lancer ResetDatabase sur une base de production.
-
-Les dépendances MCP, les recettes Flex et la migration initiale MySQL sont versionnées. MySQL 8.4 est le SGBD de référence ; [Docker MySQL et Mailpit](docs/docker.md) est une alternative facultative à l'installation native.
-
-- [Limitation des tentatives de connexion JWT](docs/login-throttling.md)
-
-## Intégration continue
-
-- [Pipeline GitHub Actions et contrôles de sécurité](docs/ci.md)
+Ne jamais charger les fixtures ni lancer ResetDatabase sur une base de production. Les tests de la solution complète ne font pas partie du starter ; les tests du socle restent actifs. Ne pas modifier main ni le tag v1.0.0.
