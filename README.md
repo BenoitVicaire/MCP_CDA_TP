@@ -29,3 +29,10 @@ Le registre initial expose uniquement ping. Les classes CategoryTool et BookTool
 - [CI du starter](docs/ci.md)
 
 Ne jamais charger les fixtures ni lancer ResetDatabase sur une base de production. Les tests de la solution complète ne font pas partie du starter ; les tests du socle restent actifs. Ne pas modifier main ni le tag v1.0.0.
+
+## Énoncés des travaux pratiques
+
+- [TP 01 — Découvrir un serveur MCP](docs/tp/TP01_Decouverte_MCP.md)
+- [TP 02 — Développer le premier Tool métier](docs/tp/TP02_CategoryTool.md)
+- [TP 03 — Développer un Tool de recherche multicritère](docs/tp/TP03_BookTool.md)
+- [TP 04 — Intégrer un assistant IA et auditer le serveur MCP](docs/tp/TP04_Integration_Audit.md)
