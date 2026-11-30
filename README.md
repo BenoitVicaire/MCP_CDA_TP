@@ -1,67 +1,17 @@
-### instructions 
+# Catalogue de livres — expérimentation MCP CDA
 
-### Récupérer le projet 
-Cloner ou forker le projet https://github.com/evaluationWeb/experimentation_mcp_cda.git
+Projet pédagogique Symfony 8.1 / API Platform 5, avec deux Tools MCP en lecture seule (`list_categories` et `search_books`). Usage local uniquement ; aucune exposition publique du serveur MCP.
 
-### 1 Créer les 2 clés private et public (Token JWT)
-```sh
-mkdir config/jwt
+## Installation
 
-openssl genpkey -out config/jwt/private.pem -aes256 -algorithm rsa -pkeyopt rsa_keygen_bits:4096
+Suivre [la procédure depuis un clone vierge](docs/installation.md) : prérequis, variables locales, dépendances Composer, clés JWT, base dédiée, fixtures et tests.
 
-openssl pkey -in config/jwt/private.pem -out config/jwt/public.pem -pubout
-```
+- [Installation et utilisation MCP](docs/mcp-installation.md)
+- [Contrats et sécurité MCP](docs/mcp-security.md)
+- [Recherche multicritère et tests Doctrine](docs/book-search.md)
+- [Sécurité REST](docs/rest-security.md)
+- [Catalogue de fixtures](docs/fixtures-mcp.md)
 
-### 2 Ajouter la configuration de la base de données `.env` et `env.dev`
-```dotenv
-# Ajouter dans .env
-DATABASE_URL=
-```
+Le catalogue de référence contient 50 livres et 11 catégories. Ne jamais charger les fixtures ni lancer ResetDatabase sur une base de production.
 
-```dotenv
-# Ajouter dans .env.dev
-# remplacer par votre configuration personnelle 
-DATABASE_URL="mysql://!changeme!:!changeme!@127.0.0.1:3306/mcp_experimentation?serverVersion=8.4.3&charset=utf8mb4"
-```
-
-### 3 Ajouter l'entrée CORS_ALLOW_ORIGIN dans `.env` et `.env.dev`
-```dotenv
-# personnaliser avec vos valeurs en local
-CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
-```
-
-### 4 Ajouter les entrées pour le token JWT dans `.env` et `.env.dev`
-```dotenv
-# fichier .env
-JWT_SECRET_KEY=
-JWT_PUBLIC_KEY=
-JWT_PASSPHRASE=
-```
-
-```dotenv
-# fichier .env.dev
-JWT_SECRET_KEY=%kernel.project_dir%/config/jwt/private.pem
-JWT_PUBLIC_KEY=%kernel.project_dir%/config/jwt/public.pem
-JWT_PASSPHRASE=votre_passphrase
-```
-
-### 5 installer les dépendances
-```sh
-composer install 
-```
-
-### 6 Créer la base de données et migrer la strcuture
-```shell
-php bin/console d:d:c
-php bin/console make:migration
-php bin/console d:m:m
-```
-
-### 7 Appliquer les fixtures 
-```sh
-php bin/console d:f:l
-```
-
-### 8 Initialiser le serveur MCP (expérimentation)
-
-Voir [la procédure MCP et les tests](docs/mcp-installation.md).
+La PR de reproductibilité doit inclure le verrou Composer et les recettes Flex réellement générés et validés, avant merge.

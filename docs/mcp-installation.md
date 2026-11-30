@@ -4,15 +4,15 @@
 
 Symfony 8.1, API Platform 5, catalogue de fixtures existant. Deux outils en lecture seule, sans couche Service supplémentaire. Transport Streamable HTTP uniquement. Aucun LLM ni abonnement nécessaire côté serveur.
 
-## 1. Installation locale sur la branche
+## 1. Installation et verrouillage des dépendances
 
 Le bundle est expérimental. La version stable ciblée est 0.15.0 ; son code utilise le namespace Mcp\Capability\Attribute\McpTool (et non celui de la documentation de développement du SDK). Ne pas installer dev-main.
 
 ```bash
-composer require symfony/mcp-bundle:0.15.0 nyholm/psr7:^1.8
+composer require symfony/mcp-bundle:0.15.0 mcp/sdk:0.9.0 nyholm/psr7:^1.8
 ```
 
-Laisser Flex enregistrer le bundle. Si le script cache:clear échoue avant la configuration, finir les étapes ci-dessous puis relancer les auto-scripts. Si nécessaire, refaire la commande avec --no-scripts, puis exécuter les scripts après configuration. Committer composer.json, composer.lock, symfony.lock et les recettes Flex. Ne pas modifier le minimum-stability global.
+Cette commande est réservée au mainteneur si les dépendances ne sont pas encore verrouillées. Après finalisation, utiliser composer install conformément à [la procédure d'installation](installation.md). Laisser Flex enregistrer le bundle. Si le script cache:clear échoue avant la configuration, finir les étapes ci-dessous puis relancer les auto-scripts. Si nécessaire, refaire la commande avec --no-scripts, puis exécuter les scripts après configuration. Committer composer.json, composer.lock, symfony.lock et les recettes Flex. Ne pas modifier le minimum-stability global.
 
 ## 2. Configuration du serveur
 
@@ -30,6 +30,7 @@ mcp:
             http:
                 path: /mcp
                 allowed_hosts: ['localhost', '127.0.0.1']
+                allowed_origins: []
             registry:
                 tools: ['App\Mcp\Tool\CategoryTool', 'App\Mcp\Tool\BookTool']
 ```

@@ -25,3 +25,7 @@ php bin/phpunit
 Le test utilise le vrai SchemaGenerator et CallToolHandler du SDK, avec registry/session/dispatch simulés, et vérifie qu'un appel invalide n'atteint pas le dispatcher. Les tests supplémentaires exécutent réellement BookTool via un dispatcher simulé pour vérifier la réponse isError et le message métier, ainsi que l'absence de fuite des erreurs techniques du repository (y compris InvalidArgumentException). Il ne teste pas le transport HTTP. Dans Inspector, tester les arguments inconnus, les types erronés, limit=51, les années inversées, et un appel valide. Reconnecter Inspector et réinitialiser le cache Tools de VS Code si nécessaire.
 
 Rejouer dans Inspector `{"yearFrom":2020,"yearTo":2010}` : résultat d'erreur du Tool avec le texte `yearFrom must be less than or equal to yearTo.` (isError: true), et non une erreur interne JSON-RPC générique.
+
+## Validation manuelle de référence (PR #7)
+
+Sur PHP 8.5.12, PHPUnit 13.4.8 : 106 tests, 346 assertions. Les deux Tools ont été appelés avec succès dans Inspector ; les arguments inconnus et limites excessives sont rejetés, les années inversées retournent un message métier. Avec curl en local : initialize normal HTTP 200, Host example.invalid HTTP 403, Origin https://example.invalid HTTP 403. Ces résultats concernent la configuration locale validée, à reproduire après verrouillage et installation depuis un clone propre.
