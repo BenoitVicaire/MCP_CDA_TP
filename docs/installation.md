@@ -54,6 +54,21 @@ php bin/console lexik:jwt:generate-keypair --skip-if-exists
 
 Les fichiers PEM sont ignorés par Git. Ne pas écraser les clés existantes, ne pas partager la clé privée. La configuration utilise la passphrase locale.
 
+### Alternative sous Windows (Git Bash)
+
+Lors de la validation, la commande Lexik a échoué dans openssl_pkey_new avec une erreur de chargement de la section v3_ca du fichier openssl.cnf utilisé par PHP. La génération manuelle suivante a fonctionné. Utiliser uniquement sur une installation sans paire de clés existante ; ne pas écraser une clé déjà utilisée.
+
+~~~bash
+mkdir -p config/jwt
+openssl genpkey -out config/jwt/private.pem -aes256 -algorithm rsa -pkeyopt rsa_keygen_bits:4096
+openssl pkey -in config/jwt/private.pem -out config/jwt/public.pem -pubout
+openssl pkey -in config/jwt/private.pem -check -noout
+openssl pkey -pubin -in config/jwt/public.pem -noout
+git check-ignore config/jwt/private.pem config/jwt/public.pem
+~~~
+
+Saisir la même passphrase que JWT_PASSPHRASE dans les fichiers locaux. Les clés doivent être ignorées par Git. Si la commande échoue également, vérifier la configuration OpenSSL locale plutôt que désactiver les protections.
+
 ## 5. Base et fixtures
 
 ~~~bash
@@ -77,7 +92,7 @@ php bin/console debug:mcp
 php bin/phpunit
 ~~~
 
-Référence avant cette PR : 106 tests et 346 assertions. Le transport doit être Streamable HTTP uniquement ; seuls list_categories et search_books doivent être exposés. Vérifier la configuration Host/Origin et rejouer les appels Inspector documentés dans mcp-security.md.
+Référence validée sur un clone propre : 106 tests et 346 assertions. Le transport doit être Streamable HTTP uniquement ; seuls list_categories et search_books doivent être exposés. Vérifier la configuration Host/Origin et rejouer les appels Inspector documentés dans mcp-security.md.
 
 ## 7. Démarrage
 
@@ -89,4 +104,8 @@ Vérifier que le serveur écoute exclusivement sur la boucle locale, sans tunnel
 
 ## Validation de la reproductibilité (mainteneur)
 
-Exécuter cette procédure dans un second clone propre, sans copier vendor, var, les migrations locales ni les clés JWT de l'installation existante. Créer des bases dédiées et de nouveaux fichiers locaux. Vérifier 50 livres et 11 catégories, 106 tests et 346 assertions, et les contrôles HTTP décrits dans mcp-security.md. Ne pas merger avant cette validation. Aucune clé PEM ni fichier .env.*.local ne doit être ajouté au commit.
+Exécuter cette procédure dans un second clone propre, sans copier vendor, var, les migrations locales ni les clés JWT de l'installation existante. Créer des bases dédiées et de nouveaux fichiers locaux. Vérifier 50 livres et 11 catégories, 106 tests et 346 assertions, et les contrôles HTTP décrits dans mcp-security.md. Rejouer cette validation après toute modification des dépendances ou de l'installation. Aucune clé PEM ni fichier .env.*.local ne doit être ajouté au commit.
+
+### Résultat de référence — 30 novembre 2026
+
+Validation manuelle sur Windows / Git Bash, PHP 8.5.12, PHPUnit 13.4.8 : 165 packages installés depuis le verrou (0 mise à jour, 0 suppression), auto-scripts Symfony réussis, validation Composer stricte et prérequis de plateforme réussis. Clés JWT générées manuellement après l'erreur OpenSSL PHP. Migration initiale appliquée sur une nouvelle base MySQL, mapping et schéma synchronisés, 50 livres et 11 catégories. PHPUnit : 106 tests, 346 assertions, 23,388 s, 102 Mo (mesures locales indicatives). Appels MCP Inspector conformes ; contrôles HTTP : 200 / 403 / 403. Ces résultats ne constituent pas une validation de PHP 8.4, de Docker ou d'un déploiement public.

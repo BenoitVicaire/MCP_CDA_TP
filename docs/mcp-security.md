@@ -8,7 +8,7 @@ Le schéma ferme les propriétés supplémentaires. Le SDK v0.9.0 valide les arg
 
 ## Vérification locale
 
-Le bundle et son fichier de configuration ne sont pas encore présents dans main au moment de la rédaction. Installer et versionner les dépendances selon mcp-installation.md ; ne pas fabriquer le lock à la main. Vérifier debug:config mcp, debug:router, et la liaison du serveur uniquement à localhost/127.0.0.1 (pas 0.0.0.0, pas de tunnel). Conserver la liste explicite des deux Tools et les protections Host/Origin du transport. Dans un client HTTP local, envoyer une requête initialize avec Host non autorisé, puis une avec Origin non autorisée ; vérifier le refus avant toute exécution. Ne pas utiliser un domaine tiers réel, utiliser example.invalid. Rejouer avec le Host local normal et Inspector, puis vérifier les annotations dans List Tools. Ne pas confondre CORS et authentification.
+Le bundle, son verrou Composer et sa configuration sont versionnés dans la PR de reproductibilité. Installer avec composer install selon installation.md ; ne pas fabriquer le lock à la main. Vérifier debug:config mcp, debug:router, et la liaison du serveur uniquement à localhost/127.0.0.1 (pas 0.0.0.0, pas de tunnel). Conserver la liste explicite des deux Tools et les protections Host/Origin du transport. Dans un client HTTP local, envoyer une requête initialize avec Host non autorisé, puis une avec Origin non autorisée ; vérifier le refus avant toute exécution. Ne pas utiliser un domaine tiers réel, utiliser example.invalid. Rejouer avec le Host local normal et Inspector, puis vérifier les annotations dans List Tools. Ne pas confondre CORS et authentification.
 
 ## Ressources et limites
 
@@ -29,3 +29,7 @@ Rejouer dans Inspector `{"yearFrom":2020,"yearTo":2010}` : résultat d'erreur du
 ## Validation manuelle de référence (PR #7)
 
 Sur PHP 8.5.12, PHPUnit 13.4.8 : 106 tests, 346 assertions. Les deux Tools ont été appelés avec succès dans Inspector ; les arguments inconnus et limites excessives sont rejetés, les années inversées retournent un message métier. Avec curl en local : initialize normal HTTP 200, Host example.invalid HTTP 403, Origin https://example.invalid HTTP 403. Ces résultats concernent la configuration locale validée, à reproduire après verrouillage et installation depuis un clone propre.
+
+## Validation après installation depuis un clone vierge (PR #9)
+
+Le 30 novembre 2026, sur PHP 8.5.12, la suite complète a réussi (106 tests, 346 assertions). Les appels Inspector de la procédure ont donné les résultats attendus. Les trois requêtes initialize en local avec curl ont retourné respectivement HTTP 200 avec identifiant de session et protocole 2025-11-25, HTTP 403 avec `Forbidden: Invalid Host header.`, et HTTP 403 avec `Forbidden: Invalid Origin header.`. Aucun identifiant de session MCP dans les deux réponses rejetées. Validation limitée au laboratoire local, sans exposition publique.
