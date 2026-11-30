@@ -6,6 +6,7 @@ use App\DTO\BookSearchCriteria;
 use App\Entity\Book;
 use App\Repository\BookRepository;
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Mcp\Capability\Attribute\Schema;
 
 final class BookTool
@@ -28,7 +29,16 @@ final class BookTool
      *
      * @return list<array{id: int|null, title: string|null, author: string|null, year: int|null, categories: list<string>}>
      */
-    #[McpTool(name: 'search_books')]
+    #[McpTool(
+        name: 'search_books',
+        annotations: new ToolAnnotations(
+            readOnlyHint: true,
+            destructiveHint: false,
+            idempotentHint: true,
+            openWorldHint: false,
+        ),
+    )]
+    #[Schema(additionalProperties: false)]
     public function searchBooks(
         #[Schema(definition: [
             'anyOf' => [

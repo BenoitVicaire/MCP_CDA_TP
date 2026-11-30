@@ -5,6 +5,8 @@ namespace App\Mcp\Tool;
 use App\Entity\Category;
 use App\Repository\CategoryRepository;
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
+use Mcp\Capability\Attribute\Schema;
 
 final class CategoryTool
 {
@@ -18,7 +20,16 @@ final class CategoryTool
      *
      * @return list<array{id: int|null, name: string|null}>
      */
-    #[McpTool(name: 'list_categories')]
+    #[McpTool(
+        name: 'list_categories',
+        annotations: new ToolAnnotations(
+            readOnlyHint: true,
+            destructiveHint: false,
+            idempotentHint: true,
+            openWorldHint: false,
+        ),
+    )]
+    #[Schema(additionalProperties: false)]
     public function listCategories(): array
     {
         return array_map(
