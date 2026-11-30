@@ -61,3 +61,7 @@ php bin/console d:m:m
 ```sh
 php bin/console d:f:l
 ```
+
+### 8 Initialiser le serveur MCP (expérimentation)
+
+Voir [la procédure MCP et les tests](docs/mcp-installation.md).
