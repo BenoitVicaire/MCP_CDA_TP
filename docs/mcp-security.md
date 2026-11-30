@@ -33,3 +33,7 @@ Sur PHP 8.5.12, PHPUnit 13.4.8 : 106 tests, 346 assertions. Les deux Tools ont �
 ## Validation après installation depuis un clone vierge (PR #9)
 
 Le 30 novembre 2026, sur PHP 8.5.12, la suite complète a réussi (106 tests, 346 assertions). Les appels Inspector de la procédure ont donné les résultats attendus. Les trois requêtes initialize en local avec curl ont retourné respectivement HTTP 200 avec identifiant de session et protocole 2025-11-25, HTTP 403 avec `Forbidden: Invalid Host header.`, et HTTP 403 avec `Forbidden: Invalid Origin header.`. Aucun identifiant de session MCP dans les deux réponses rejetées. Validation limitée au laboratoire local, sans exposition publique.
+
+## Non-régression après correctifs Composer et MySQL Docker (PR #10)
+
+Suite native : 107 tests, 360 assertions ; suite MySQL Docker également réussie selon le mainteneur. Les scénarios Inspector sont conformes dans les deux environnements. Après bascule vers MySQL Docker, les trois statuts HTTP initialize attendus sont confirmés : 200 en local, 403 pour Host example.invalid, 403 pour Origin https://example.invalid. Cette validation ne constitue pas un audit complet du transport ni une autorisation d'exposition publique.
