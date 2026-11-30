@@ -39,7 +39,22 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        - { path: '^/api/profil$', roles: IS_AUTHENTICATED_FULLY }
+        - path: '^/api/login_check$'
+          roles: PUBLIC_ACCESS
+          methods: [POST]
+        - path: '^/api/users/?$'
+          roles: PUBLIC_ACCESS
+          methods: [POST]
+        - path: '^/api/users/?$'
+          roles: ROLE_ADMIN
+          methods: [GET, HEAD]
+        - path: '^/api/users/'
+          roles: IS_AUTHENTICATED_FULLY
+        - path: '^/api/category/?$'
+          roles: ROLE_ADMIN
+          methods: [POST]
+        - path: '^/api/profil$'
+          roles: IS_AUTHENTICATED_FULLY
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 

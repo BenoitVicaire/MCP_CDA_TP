@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\GetCollection;
 use App\State\CategoryAlphabeticalProvider;
 use Symfony\Component\Serializer\Attribute\Groups;
 use App\State\CategoryBooksProvider;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
 #[ApiResource(
@@ -24,11 +25,14 @@ use App\State\CategoryBooksProvider;
         ),
         new Post(
             uriTemplate: '/category',
-            status: 301
+            status: 201,
+            security: "is_granted('ROLE_ADMIN')",
+            denormalizationContext: ['groups' => ['category:create'], 'allow_extra_attributes' => false]
         ),
         new GetCollection(
             uriTemplate: '/categories/alphabetical/{order}',
             uriVariables: ['order' => 'string'],
+            requirements: ['order' => '(?i:asc|desc)'],
             provider: CategoryAlphabeticalProvider::class,
             normalizationContext: ['groups' => ['category:list']],
             outputFormats: ['json' => ['application/json']]
@@ -52,7 +56,9 @@ class Category
     private ?int $id = null;
 
     #[ORM\Column(length: 50, nullable: false)]
-    #[Groups(['category:list'])]
+    #[Groups(['category:list', 'category:create'])]
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Assert\Length(max: 50)]
     private ?string $name = null;
 
     public function getId(): ?int

@@ -24,19 +24,34 @@ use App\State\ProfileProvider;
     operations: [
         new GetCollection(
             uriTemplate:'/users',
-            validationContext:['groups'=> ["user:list"]]
+            security: "is_granted('ROLE_ADMIN')"
         ),
-        new Post(processor: UserPasswordHasher::class, validationContext: ['groups' => ['Default', 'user:create']]),
-        new Get(),
+        new Post(
+            processor: UserPasswordHasher::class,
+            validationContext: ['groups' => ['Default', 'user:create']],
+            denormalizationContext: ['groups' => ['user:create'], 'allow_extra_attributes' => false],
+        ),
+        new Get(security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_USER') and object.getId() == user.getId())"),
         new Get(
             uriTemplate: '/profil',
             outputFormats: ['json' => ['application/json']],
             normalizationContext: ['groups' => ['user:profil']],
             provider: ProfileProvider::class,
         ),
-        new Put(processor: UserPasswordHasher::class),
-        new Patch(processor: UserPasswordHasher::class),
-        new Delete(),
+        new Put(
+            extraProperties: ['standard_put' => false],
+            security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_USER') and object.getId() == user.getId())",
+            processor: UserPasswordHasher::class,
+            validationContext: ['groups' => ['Default', 'user:update']],
+            denormalizationContext: ['groups' => ['user:update'], 'allow_extra_attributes' => false],
+        ),
+        new Patch(
+            security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_USER') and object.getId() == user.getId())",
+            processor: UserPasswordHasher::class,
+            validationContext: ['groups' => ['Default', 'user:update']],
+            denormalizationContext: ['groups' => ['user:update'], 'allow_extra_attributes' => false],
+        ),
+        new Delete(security: "is_granted('ROLE_ADMIN')"),
     ],
     normalizationContext: ['groups' => ['user:list', 'user:profil']],
     denormalizationContext: ['groups' => ['user:create', 'user:update']],
@@ -54,6 +69,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[Assert\NotBlank]
     #[Assert\Email]
+    #[Assert\Length(max: 180)]
     #[ORM\Column(length: 180, unique: true)]
     #[Groups(['user:read', 'user:create', 'user:update', 'user:list', 'user:profil'])]
     private ?string $email = null;
@@ -62,6 +78,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[Assert\NotBlank(groups: ['user:create'])]
+    #[Assert\Length(min: 12, max: 128, groups: ['user:create', 'user:update'])]
     #[Groups(['user:create', 'user:update'])]
     private ?string $plainPassword = null;
 
