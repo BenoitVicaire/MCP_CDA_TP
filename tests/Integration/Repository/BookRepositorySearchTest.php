@@ -101,6 +101,23 @@ final class BookRepositorySearchTest extends KernelTestCase
         self::assertSame([], $this->titles(new BookSearchCriteria(title: "' OR 1=1 --")));
     }
 
+    public function testBoundedSearchLoadsAllCategoriesNotOnlyTheMatchingOne(): void
+    {
+        self::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class)->clear();
+
+        $books = $this->repository->searchWithCategories(new BookSearchCriteria(category: 'Polar', limit: 1));
+
+        self::assertCount(1, $books);
+        self::assertSame('Holly', $books[0]->getTitle());
+        $categories = $books[0]->getCategories();
+        self::assertInstanceOf(\Doctrine\ORM\PersistentCollection::class, $categories);
+        self::assertTrue($categories->isInitialized());
+        $names = array_map(static fn ($category): ?string => $category->getName(), $categories->toArray());
+        sort($names);
+        self::assertSame(['Polar', 'Polar', 'Thriller'], $names);
+        self::assertSame([], $this->repository->searchWithCategories(new BookSearchCriteria(author: 'Unknown')));
+    }
+
     /** @return list<string|null> */
     private function titles(BookSearchCriteria $criteria): array
     {

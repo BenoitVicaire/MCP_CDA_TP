@@ -147,6 +147,32 @@ class BookRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Load all categories of the bounded search results in a single extra query.
+     *
+     * @return list<Book>
+     */
+    public function searchWithCategories(BookSearchCriteria $criteria): array
+    {
+        $books = $this->search($criteria);
+
+        if ([] === $books) {
+            return [];
+        }
+
+        // No SQL limit on the collection fetch join: the books are already bounded.
+        // Doctrine's identity map hydrates the categories on the same managed books.
+        $this->createQueryBuilder('b')
+            ->addSelect('c')
+            ->leftJoin('b.categories', 'c')
+            ->where('b.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Book $book): ?int => $book->getId(), $books))
+            ->getQuery()
+            ->getResult();
+
+        return $books;
+    }
+
     private static function containsPattern(string $value): string
     {
         // Treat user-supplied LIKE metacharacters as literal characters.

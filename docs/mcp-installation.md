@@ -2,7 +2,7 @@
 
 ## Périmètre
 
-Symfony 8.1, API Platform 5, catalogue de fixtures existant. Un seul outil en lecture seule, sans couche Service supplémentaire. Transport Streamable HTTP uniquement. Aucun LLM ni abonnement nécessaire côté serveur.
+Symfony 8.1, API Platform 5, catalogue de fixtures existant. Deux outils en lecture seule, sans couche Service supplémentaire. Transport Streamable HTTP uniquement. Aucun LLM ni abonnement nécessaire côté serveur.
 
 ## 1. Installation locale sur la branche
 
@@ -31,7 +31,7 @@ mcp:
                 path: /mcp
                 allowed_hosts: ['localhost', '127.0.0.1']
             registry:
-                tools: ['App\Mcp\Tool\CategoryTool']
+                tools: ['App\Mcp\Tool\CategoryTool', 'App\Mcp\Tool\BookTool']
 ```
 
 Importer le chargeur de routes MCP dans config/routes.yaml si la recette ne l'a pas déjà fait (un seul import) :
@@ -55,7 +55,7 @@ php bin/console debug:mcp
 php bin/phpunit tests/Mcp/Tool/CategoryToolTest.php
 ```
 
-Les commandes doivent confirmer le Tool list_categories et la route /mcp. Le test unitaire vérifie la délégation et la projection, sans base ni LLM. Exécuter également toute la suite existante.
+Les commandes doivent confirmer les Tools list_categories et search_books et la route /mcp. Le test unitaire vérifie la délégation et la projection, sans base ni LLM. Exécuter également toute la suite existante.
 
 ## 4. Tester avec MCP Inspector
 
@@ -87,3 +87,22 @@ Si une erreur Origin apparaît, examiner les en-têtes et autoriser uniquement l
 - Serveur local uniquement ; aucune exposition des utilisateurs ou des secrets.
 
 Références : https://github.com/symfony/mcp-bundle/tree/v0.15.0 ; https://github.com/modelcontextprotocol/inspector ; https://symfony.com/doc/current/ai/bundles/mcp-bundle.html (la documentation courante peut viser une version différente).
+
+## 6. Recherche multicritère via MCP
+
+Ajouter BookTool à la liste registry.tools de la configuration locale (voir section 2), vider le cache et redémarrer le serveur puis reconnecter Inspector et Copilot pour rafraîchir la liste des Tools.
+
+```bash
+php bin/console cache:clear
+php bin/console debug:mcp
+php bin/phpunit tests/Mcp/Tool/BookToolTest.php
+php bin/phpunit tests/Integration/Repository/BookRepositorySearchTest.php
+```
+
+Les tests Foundry nécessitent une base de test dédiée jetable (voir docs/book-search.md).
+
+Arguments Inspector : `{"author":"Stephen King","category":"Polar","yearFrom":2011,"limit":5}`. Résultat attendu avec AppFixtures : Holly (2023), Mr Mercedes (2014), avec toutes leurs catégories. Tester aussi un auteur absent (liste vide), une limite de 51 et une période inversée (erreur, jamais une requête SQL). La forme exacte de l'erreur MCP dépend du SDK installé ; contrôler dans Inspector que l'appel invalide est signalé comme erreur et non comme résultat réussi.
+
+Prompt Copilot : « Quels livres de Stephen King classés Polar ont été publiés après 2010 ? Utilise search_books. » Vérifier les arguments et l'appel réel.
+
+Le Tool expose uniquement id, title, author, year, categories ; ni utilisateur, ni couverture, ni sérialisation directe des entités. Le Repository sélectionne d'abord les livres avec la limite, puis hydrate toutes les catégories par une jointure non limitée sur leurs identifiants. Au plus deux requêtes SELECT pour cette recherche sur une base sans chargements supplémentaires spécifiques ; aucune requête de catégories par livre. L'ordre des livres est préservé. Vérifier le nombre de requêtes via les logs/profiler locaux.
