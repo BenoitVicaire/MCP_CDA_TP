@@ -6,7 +6,7 @@ use Faker\Provider\Base;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('foundry.faker_provider')]
-final class CategoryProvider extends Base
+final class CategoryProvider
 {
     public const array GENRES = [
         "Polar",
