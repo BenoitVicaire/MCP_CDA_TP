@@ -6,7 +6,9 @@ use App\DTO\BookSearchCriteria;
 use App\Entity\Book;
 use App\Repository\BookRepository;
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Mcp\Capability\Attribute\Schema;
+use Mcp\Exception\ToolCallException;
 
 final class BookTool
 {
@@ -28,7 +30,16 @@ final class BookTool
      *
      * @return list<array{id: int|null, title: string|null, author: string|null, year: int|null, categories: list<string>}>
      */
-    #[McpTool(name: 'search_books')]
+    #[McpTool(
+        name: 'search_books',
+        annotations: new ToolAnnotations(
+            readOnlyHint: true,
+            destructiveHint: false,
+            idempotentHint: true,
+            openWorldHint: false,
+        ),
+    )]
+    #[Schema(additionalProperties: false)]
     public function searchBooks(
         #[Schema(definition: [
             'anyOf' => [
@@ -86,8 +97,12 @@ final class BookTool
         )]
         int $limit = 10,
     ): array {
-        // Invalid criteria throw InvalidArgumentException before any query.
-        $criteria = new BookSearchCriteria($title, $author, $category, $yearFrom, $yearTo, $limit);
+        // Only expected criteria errors are safe to expose to the MCP client.
+        try {
+            $criteria = new BookSearchCriteria($title, $author, $category, $yearFrom, $yearTo, $limit);
+        } catch (\InvalidArgumentException $exception) {
+            throw new ToolCallException($exception->getMessage(), previous: $exception);
+        }
 
         return array_map(static function (Book $book): array {
             $categories = [];

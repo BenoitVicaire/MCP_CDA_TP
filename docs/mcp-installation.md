@@ -119,3 +119,7 @@ php bin/console cache:clear
 ``
 
 Redémarrer Symfony, reconnecter Inspector et relancer List Tools. Vérifier la disparition des cinq avertissements concernant les tableaux type, les contraintes exposées, les appels sans filtre et avec null explicite, ainsi que les erreurs pour une limite excessive et des années inversées. Dans VS Code, utiliser MCP: Reset Cached Tools, redémarrer le serveur MCP et ouvrir une nouvelle conversation Agent si nécessaire. Rejouer les scénarios fonctionnels. Ne pas supprimer la validation serveur même lorsque le client contrôle le schéma.
+
+## 8. Durcissement MCP (laboratoire local)
+
+Voir [les contrôles de sécurité MCP](mcp-security.md), les tests du contrat et la procédure de vérification du transport avant merge.
