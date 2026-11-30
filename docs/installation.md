@@ -11,7 +11,7 @@ git clone https://github.com/evaluationWeb/experimentation_mcp_cda.git
 cd experimentation_mcp_cda
 ~~~
 
-Pendant la validation de la PR complémentaire, sélectionner la branche chore/project-reproducibility avant l'installation. Utiliser un dossier et des bases distincts de l'installation existante. Le Compose historique utilise encore PostgreSQL : ne pas l'utiliser pour cette procédure MySQL ; son adaptation est réservée à une PR ultérieure.
+Utiliser un dossier et des bases distincts de l'installation existante. MySQL peut être installé localement ou démarré avec [Docker](docker.md).
 
 ## 2. Variables d'environnement
 
