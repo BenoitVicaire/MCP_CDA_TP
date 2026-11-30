@@ -1,0 +1,101 @@
+name: CI Symfony
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: PHP 8.5 / MySQL 8.4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    # These credentials are deliberately disposable and restricted to this job.
+    env:
+      APP_ENV: test
+      APP_SECRET: ci-only-not-a-production-secret
+      JWT_PASSPHRASE: ci-only-jwt-passphrase
+      DATABASE_URL: mysql://mcp_ci:ci-only-password@127.0.0.1:3306/mcp_ci?serverVersion=8.4.13&charset=utf8mb4
+      COMPOSER_NO_INTERACTION: '1'
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+          MYSQL_DATABASE: mcp_ci_test
+          MYSQL_USER: mcp_ci
+          MYSQL_PASSWORD: ci-only-password
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: ctype, iconv, mbstring, intl, openssl, fileinfo, pdo_mysql, dom, xml, xmlwriter, tokenizer, sodium, curl, zip
+          coverage: none
+          tools: composer:v2
+        env:
+          fail-fast: true
+
+      - name: Configure isolated database
+        run: |
+          echo 'DATABASE_URL=mysql://mcp_ci:ci-only-password@127.0.0.1:${{ job.services.mysql.ports[3306] }}/mcp_ci?serverVersion=8.4.13&charset=utf8mb4' >> "$GITHUB_ENV"
+
+      - name: Validate Composer and audit locked dependencies
+        run: |
+          composer validate --strict
+          composer audit --locked
+
+      - name: Install locked dependencies
+        run: |
+          composer install --prefer-dist --no-progress
+          composer check-platform-reqs
+
+      - name: Generate disposable JWT keys
+        run: php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
+
+      - name: Validate Symfony configuration
+        run: |
+          php bin/console lint:yaml config/
+          php bin/console lint:container
+          php bin/console debug:mcp
+
+      - name: Verify database isolation and migrate
+        run: |
+          php bin/console dbal:run-sql "SELECT DATABASE(), VERSION(), CURRENT_USER()"
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php bin/console doctrine:schema:validate
+
+      - name: Run PHPUnit
+        run: php bin/phpunit
+
+      - name: Prepare disposable MCP catalog
+        run: |
+          php bin/console doctrine:fixtures:load --no-interaction
+          php bin/console doctrine:schema:validate
+
+      - name: Smoke test MCP HTTP transport
+        run: bash scripts/ci/mcp-smoke.sh

@@ -17,3 +17,7 @@ Le catalogue de référence contient 50 livres et 11 catégories. Ne jamais char
 Les dépendances MCP, les recettes Flex et la migration initiale MySQL sont versionnées. MySQL 8.4 est le SGBD de référence ; [Docker MySQL et Mailpit](docs/docker.md) est une alternative facultative à l'installation native.
 
 - [Limitation des tentatives de connexion JWT](docs/login-throttling.md)
+
+## Intégration continue
+
+- [Pipeline GitHub Actions et contrôles de sécurité](docs/ci.md)
