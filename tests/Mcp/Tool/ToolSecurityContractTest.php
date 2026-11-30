@@ -54,11 +54,12 @@ final class ToolSecurityContractTest extends TestCase
         $dispatcher = $this->createMock(ReferenceHandlerInterface::class);
         $dispatcher->expects(self::never())->method('handle');
         $handler = new CallToolHandler($registry, $dispatcher);
-        $request = new CallToolRequest($name, $arguments);
+        $request = (new CallToolRequest($name, $arguments))->withId(1);
         $result = $handler->handle($request, $this->createStub(SessionInterface::class));
 
         self::assertInstanceOf(Error::class, $result);
         self::assertSame(Error::INVALID_PARAMS, $result->code);
+        self::assertSame(1, $result->id);
     }
 
     public static function invalidCalls(): iterable
