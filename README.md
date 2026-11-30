@@ -54,7 +54,7 @@ composer install
 ```shell
 php bin/console d:d:c
 php bin/console make:migration
-php bin/console d:f:l
+php bin/console d:m:m
 ```
 
 ### 7 Appliquer les fixtures 
