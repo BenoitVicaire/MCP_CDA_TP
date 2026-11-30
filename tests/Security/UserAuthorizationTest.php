@@ -116,6 +116,35 @@ final class UserAuthorizationTest extends WebTestCase
         self::assertSame($hash, $saved->getPassword());
     }
 
+    #[DataProvider('updateMethods')]
+    public function testOwnerCannotUseAnotherAccountsEmail(string $method): void
+    {
+        $id = $this->owner->getId();
+        $this->requestAs($this->owner, $method, '/api/users/'.$id, [
+            'email' => 'other@example.test',
+            'firstname' => 'Updated',
+            'lastname' => 'Account',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('owner@example.test', $this->reload($id)?->getEmail());
+    }
+
+    public function testPutPreservesAdministratorRole(): void
+    {
+        $id = $this->admin->getId();
+        $hash = $this->admin->getPassword();
+        $this->requestAs($this->admin, 'PUT', '/api/users/'.$id, [
+            'email' => 'admin@example.test',
+            'firstname' => 'Updated',
+            'lastname' => 'Account',
+        ]);
+        self::assertResponseStatusCodeSame(200);
+        $saved = $this->reload($id);
+        self::assertNotNull($saved);
+        self::assertContains('ROLE_ADMIN', $saved->getRoles());
+        self::assertSame($hash, $saved->getPassword());
+    }
+
     public static function updateMethods(): iterable
     {
         yield 'PUT' => ['PUT'];

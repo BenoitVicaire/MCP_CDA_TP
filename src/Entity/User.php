@@ -39,6 +39,7 @@ use App\State\ProfileProvider;
             provider: ProfileProvider::class,
         ),
         new Put(
+            extraProperties: ['standard_put' => false],
             security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_USER') and object.getId() == user.getId())",
             processor: UserPasswordHasher::class,
             validationContext: ['groups' => ['Default', 'user:update']],

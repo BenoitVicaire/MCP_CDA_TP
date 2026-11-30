@@ -16,3 +16,7 @@ UserAuthorizationTest utilise Foundry et ResetDatabase : configurer une base de 
 php bin/phpunit tests/Security/UserAuthorizationTest.php
 php bin/phpunit
 ```
+
+## Comportement PUT du compte utilisateur
+
+Le PUT standard d'API Platform peut reconstruire la ressource et provoquer un conflit avec UniqueEntity sur l'adresse existante avant persistance. Sur cette seule opération, standard_put: false conserve la sémantique historique de mise à jour des propriétés fournies, comme PATCH. C'est un choix de compatibilité explicite, et non un remplacement complet au sens REST. Les rôles, le hash et l'identifiant restent hors des groupes d'écriture. Les tests vérifient également le rejet d'une adresse appartenant à un tiers et la conservation du rôle administrateur après PUT. Pour une future API strictement REST, préférer PATCH ou un DTO d'entrée et une orchestration explicite du remplacement.
