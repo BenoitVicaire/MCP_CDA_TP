@@ -4,7 +4,7 @@ Les deux Tools annoncent readOnlyHint=true, destructiveHint=false, idempotentHin
 
 ## Validation des entrées
 
-Le schéma ferme les propriétés supplémentaires. Le SDK v0.9.0 valide les arguments avant dispatch et retourne une erreur JSON-RPC INVALID_PARAMS pour les violations. Le DTO conserve les invariants (espaces, ordre des années) ; une erreur métier doit être signalée comme échec, pas comme une liste vide. Les tests existants vérifient que le repository n'est pas appelé dans ce cas. Le SDK masque les exceptions inattendues au client ; les logs de développement peuvent contenir les arguments et ne doivent pas être exposés.
+Le schéma ferme les propriétés supplémentaires. Le SDK v0.9.0 valide les arguments avant dispatch et retourne une erreur JSON-RPC INVALID_PARAMS pour les violations. Le DTO conserve les invariants (espaces, ordre des années) ; BookTool traduit uniquement les InvalidArgumentException levées pendant la construction du DTO en ToolCallException, avec un message contrôlé (sans valeur utilisateur ni secret). Le SDK retourne alors un résultat isError: true. Les erreurs du repository restent hors du catch et sont traitées comme erreurs internes par le SDK. Une erreur métier n'est jamais une liste vide. Les tests existants vérifient que le repository n'est pas appelé dans ce cas. Le SDK masque les exceptions inattendues au client ; les logs de développement peuvent contenir les arguments et ne doivent pas être exposés.
 
 ## Vérification locale
 
@@ -22,4 +22,6 @@ php bin/phpunit tests/Mcp/Tool
 php bin/phpunit
 ```
 
-Le test utilise le vrai SchemaGenerator et CallToolHandler du SDK, avec registry/session/dispatch simulés, et vérifie qu'un appel invalide n'atteint pas le dispatcher. Il ne teste pas le transport HTTP. Dans Inspector, tester les arguments inconnus, les types erronés, limit=51, les années inversées, et un appel valide. Reconnecter Inspector et réinitialiser le cache Tools de VS Code si nécessaire.
+Le test utilise le vrai SchemaGenerator et CallToolHandler du SDK, avec registry/session/dispatch simulés, et vérifie qu'un appel invalide n'atteint pas le dispatcher. Les tests supplémentaires exécutent réellement BookTool via un dispatcher simulé pour vérifier la réponse isError et le message métier, ainsi que l'absence de fuite des erreurs techniques du repository (y compris InvalidArgumentException). Il ne teste pas le transport HTTP. Dans Inspector, tester les arguments inconnus, les types erronés, limit=51, les années inversées, et un appel valide. Reconnecter Inspector et réinitialiser le cache Tools de VS Code si nécessaire.
+
+Rejouer dans Inspector `{"yearFrom":2020,"yearTo":2010}` : résultat d'erreur du Tool avec le texte `yearFrom must be less than or equal to yearTo.` (isError: true), et non une erreur interne JSON-RPC générique.
