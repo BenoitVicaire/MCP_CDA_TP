@@ -1,0 +1,16 @@
+mcp:
+    servers:
+        default:
+            name: 'cda-books'
+            version: '0.1.0'
+            transports:
+                stdio: false
+                http: true
+            http:
+                path: /mcp
+                allowed_hosts: ['localhost', '127.0.0.1']
+                allowed_origins: []
+            registry:
+                tools:
+                    - 'App\Mcp\Tool\CategoryTool'
+                    - 'App\Mcp\Tool\BookTool'

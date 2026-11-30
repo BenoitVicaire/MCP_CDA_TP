@@ -6,17 +6,11 @@ Symfony 8.1, API Platform 5, catalogue de fixtures existant. Deux outils en lect
 
 ## 1. Installation et verrouillage des dépendances
 
-Le bundle est expérimental. La version stable ciblée est 0.15.0 ; son code utilise le namespace Mcp\Capability\Attribute\McpTool (et non celui de la documentation de développement du SDK). Ne pas installer dev-main.
-
-```bash
-composer require symfony/mcp-bundle:0.15.0 mcp/sdk:0.9.0 nyholm/psr7:^1.8
-```
-
-Cette commande est réservée au mainteneur si les dépendances ne sont pas encore verrouillées. Après finalisation, utiliser composer install conformément à [la procédure d'installation](installation.md). Laisser Flex enregistrer le bundle. Si le script cache:clear échoue avant la configuration, finir les étapes ci-dessous puis relancer les auto-scripts. Si nécessaire, refaire la commande avec --no-scripts, puis exécuter les scripts après configuration. Committer composer.json, composer.lock, symfony.lock et les recettes Flex. Ne pas modifier le minimum-stability global.
+Le bundle expérimental est verrouillé en 0.15.0, le SDK en 0.9.0 et Nyholm PSR-7 en 1.8.3. Installer le projet avec `composer install` selon [la procédure d'installation](installation.md). Le namespace utilisé est `Mcp\Capability\Attribute\McpTool`. Ne pas installer dev-main ni lancer une mise à jour globale pour ce TP.
 
 ## 2. Configuration du serveur
 
-Créer ou adapter config/packages/mcp.yaml :
+Le fichier versionné config/packages/mcp.yaml contient :
 
 ```yaml
 mcp:
@@ -35,7 +29,7 @@ mcp:
                 tools: ['App\Mcp\Tool\CategoryTool', 'App\Mcp\Tool\BookTool']
 ```
 
-Importer le chargeur de routes MCP dans config/routes.yaml si la recette ne l'a pas déjà fait (un seul import) :
+Le fichier versionné config/routes/mcp.yaml contient l'unique import du chargeur de routes MCP :
 
 ```yaml
 mcp:
@@ -91,7 +85,7 @@ Références : https://github.com/symfony/mcp-bundle/tree/v0.15.0 ; https://gith
 
 ## 6. Recherche multicritère via MCP
 
-Ajouter BookTool à la liste registry.tools de la configuration locale (voir section 2), vider le cache et redémarrer le serveur puis reconnecter Inspector et Copilot pour rafraîchir la liste des Tools.
+BookTool figure déjà dans registry.tools (voir section 2). Si la configuration est modifiée, vider le cache et redémarrer le serveur puis reconnecter Inspector et Copilot pour rafraîchir la liste des Tools.
 
 ```bash
 php bin/console cache:clear
