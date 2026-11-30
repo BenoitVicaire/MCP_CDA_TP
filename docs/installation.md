@@ -11,7 +11,7 @@ git clone https://github.com/evaluationWeb/experimentation_mcp_cda.git
 cd experimentation_mcp_cda
 ~~~
 
-Pendant la validation de la PR complémentaire, sélectionner la branche chore/project-reproducibility avant l'installation. Utiliser un dossier et des bases distincts de l'installation existante. Le Compose historique utilise encore PostgreSQL : ne pas l'utiliser pour cette procédure MySQL ; son adaptation est réservée à une PR ultérieure.
+Utiliser un dossier et des bases distincts de l'installation existante. MySQL peut être installé localement ou démarré avec [Docker](docker.md).
 
 ## 2. Variables d'environnement
 
@@ -42,6 +42,8 @@ Installer les versions verrouillées :
 composer install
 composer validate --strict
 composer check-platform-reqs
+composer audit --locked
+composer audit --locked --no-dev
 ~~~
 
 Ne pas exécuter composer update pour installer le projet pédagogique. Le verrou contient symfony/mcp-bundle 0.15.0, mcp/sdk 0.9.0 et nyholm/psr7 1.8.3.
@@ -92,7 +94,7 @@ php bin/console debug:mcp
 php bin/phpunit
 ~~~
 
-Référence validée sur un clone propre : 106 tests et 346 assertions. Le transport doit être Streamable HTTP uniquement ; seuls list_categories et search_books doivent être exposés. Vérifier la configuration Host/Origin et rejouer les appels Inspector documentés dans mcp-security.md.
+Référence actuelle PR #10 : 107 tests et 360 assertions (environnement natif ; suite également validée avec MySQL Docker). Le transport doit être Streamable HTTP uniquement ; seuls list_categories et search_books doivent être exposés. Vérifier la configuration Host/Origin et rejouer les appels Inspector documentés dans mcp-security.md.
 
 ## 7. Démarrage
 
@@ -104,8 +106,12 @@ Vérifier que le serveur écoute exclusivement sur la boucle locale, sans tunnel
 
 ## Validation de la reproductibilité (mainteneur)
 
-Exécuter cette procédure dans un second clone propre, sans copier vendor, var, les migrations locales ni les clés JWT de l'installation existante. Créer des bases dédiées et de nouveaux fichiers locaux. Vérifier 50 livres et 11 catégories, 106 tests et 346 assertions, et les contrôles HTTP décrits dans mcp-security.md. Rejouer cette validation après toute modification des dépendances ou de l'installation. Aucune clé PEM ni fichier .env.*.local ne doit être ajouté au commit.
+Exécuter cette procédure dans un second clone propre, sans copier vendor, var, les migrations locales ni les clés JWT de l'installation existante. Créer des bases dédiées et de nouveaux fichiers locaux. Vérifier 50 livres et 11 catégories, 107 tests et 360 assertions, et les contrôles HTTP décrits dans mcp-security.md. Rejouer cette validation après toute modification des dépendances ou de l'installation. Aucune clé PEM ni fichier .env.*.local ne doit être ajouté au commit.
 
 ### Résultat de référence — 30 novembre 2026
 
 Validation manuelle sur Windows / Git Bash, PHP 8.5.12, PHPUnit 13.4.8 : 165 packages installés depuis le verrou (0 mise à jour, 0 suppression), auto-scripts Symfony réussis, validation Composer stricte et prérequis de plateforme réussis. Clés JWT générées manuellement après l'erreur OpenSSL PHP. Migration initiale appliquée sur une nouvelle base MySQL, mapping et schéma synchronisés, 50 livres et 11 catégories. PHPUnit : 106 tests, 346 assertions, 23,388 s, 102 Mo (mesures locales indicatives). Appels MCP Inspector conformes ; contrôles HTTP : 200 / 403 / 403. Ces résultats ne constituent pas une validation de PHP 8.4, de Docker ou d'un déploiement public.
+
+### Actualisation de sécurité — PR #10
+
+Le mainteneur a signalé 26 avis concernant 11 packages (Symfony et Twig). Mise à jour ciblée de 40 packages Symfony/Twig, composants Symfony corrigés en 8.1.12/8.1.13 et Twig verrouillé en 3.31.1. RateLimiter 8.1.12 ajouté ; MCP bundle 0.15.0 et SDK 0.9.0 inchangés. Les deux audits Composer (avec et sans dépendances de développement) ne signalent plus de vulnérabilité connue au moment du contrôle. Validation stricte, prérequis, auto-scripts, 32 fichiers YAML, conteneur et découverte MCP réussis. Suite native : 107 tests, 360 assertions. Voir docker.md pour la validation MySQL conteneurisé. La compatibilité PHP 8.4 et le déploiement public restent non validés.

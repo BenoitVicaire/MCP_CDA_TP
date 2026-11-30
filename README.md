@@ -14,4 +14,6 @@ Suivre [la procédure depuis un clone vierge](docs/installation.md) : prérequis
 
 Le catalogue de référence contient 50 livres et 11 catégories. Ne jamais charger les fixtures ni lancer ResetDatabase sur une base de production.
 
-Les dépendances MCP, les recettes Flex et la migration initiale MySQL sont versionnées. MySQL 8.4 est le SGBD de référence ; la configuration Docker historique PostgreSQL sera adaptée séparément.
+Les dépendances MCP, les recettes Flex et la migration initiale MySQL sont versionnées. MySQL 8.4 est le SGBD de référence ; [Docker MySQL et Mailpit](docs/docker.md) est une alternative facultative à l'installation native.
+
+- [Limitation des tentatives de connexion JWT](docs/login-throttling.md)
