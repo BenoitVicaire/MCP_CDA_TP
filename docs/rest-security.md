@@ -7,3 +7,12 @@ Les lectures du catalogue et les Tools MCP restent inchangés. L'inscription et 
 Exécuter php bin/phpunit tests/Security/RestAccessTest.php puis php bin/phpunit. Vérifier les routes via debug:router. Les tests ajoutés couvrent le refus anonyme et le tri invalide ; compléter la validation dynamique avec deux comptes distincts et un administrateur : GET/PUT/PATCH du compte tiers doivent être refusés, les opérations sur son propre compte autorisées, les tentatives de modification des rôles refusées et DELETE réservé à l'administrateur. Tester également une inscription valide et invalide, les mots de passe courts et la création de catégorie.
 
 La limitation des tentatives de connexion nécessite le composant symfony/rate-limiter et une validation locale ; aucune modification manuelle du lock Composer dans cette PR. Prévoir login_throttling (5 tentatives par minute) après installation via Composer, et vérifier que les demandes légitimes et les tests restent compatibles. L'audit des dépendances, la pagination des collections et le durcissement MCP/Docker restent des travaux distincts. Aucune prétention de validation en production.
+
+## Tests authentifiés
+
+UserAuthorizationTest utilise Foundry et ResetDatabase : configurer une base de test dédiée et jetable (voir docs/book-search.md) avant exécution. Le test crée trois comptes indépendants avec UserFactory, sans identifiants fixes. Seul le décodage JWT est simulé ; le fournisseur Doctrine, le firewall, les expressions API Platform, la désérialisation, la validation et la persistance sont réels. Les vérifications après refus relisent les données après clear de l'EntityManager. La signature cryptographique, l'expiration JWT et le login réel ne sont pas couverts par cette classe.
+
+```bash
+php bin/phpunit tests/Security/UserAuthorizationTest.php
+php bin/phpunit
+```
