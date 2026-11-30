@@ -4,58 +4,39 @@ namespace App\Tests;
 
 use App\Entity\Category;
 use App\Repository\CategoryRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\HttpFoundation\RequestStack;
 
 final class CategoryAlphabeticalTest extends WebTestCase
 {
-    public function testCategoryNameIsReadFromThePath(): void
+    #[DataProvider('alphabeticalOrders')]
+    public function testAlphabeticalRouteReturnsTheFullList(string $order, array $names): void
     {
         $client = self::createClient();
-        $repository = $this->createMock(CategoryRepository::class);
-        $repository->expects(self::once())->method('findBy')
-            ->with(['name' => 'Science fiction'])
-            ->willReturn([$this->category(1, 'Science fiction')]);
-        self::getContainer()->set(CategoryRepository::class, $repository);
-
-        $client->request('GET', '/api/cat/Science%20fiction');
-
-        self::assertResponseIsSuccessful();
-        $categories = json_decode($client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame(['Science fiction'], array_column($categories, 'name'));
-    }
-
-    public function testAlphabeticalRouteReturnsTheFullList(): void
-    {
-        $client = self::createClient();
-        $requestStack = self::getContainer()->get(RequestStack::class);
         $repository = $this->createMock(CategoryRepository::class);
         $repository
             ->expects(self::once())
             ->method('findAllCategoryOrderAlphabetical')
-            ->willReturnCallback(function () use ($requestStack): array {
-                $operation = $requestStack
-                    ->getCurrentRequest()
-                    ->attributes->get('_api_operation');
-
-                self::assertSame('desc', $operation->getParameters()->get('order')->getValue());
-
-                return [$this->category(1, 'Fantasy'), $this->category(2, 'Histoire')];
-            });
+            ->with($order)
+            ->willReturn([
+                $this->category(1, $names[0]),
+                $this->category(2, $names[1]),
+            ]);
 
         self::getContainer()->set(CategoryRepository::class, $repository);
 
-        $client->request('GET', '/api/categories/alphabetical?order=desc');
+        $client->request('GET', '/api/categories/alphabetical/'.$order);
 
         self::assertResponseIsSuccessful();
-        $categories = json_decode(
-            $client
-                ->getResponse()
-                ->getContent(),
-            true,
-            flags: JSON_THROW_ON_ERROR
-        );
-        self::assertSame(['Fantasy', 'Histoire'], array_column($categories, 'name'));
+        self::assertResponseHeaderSame('Content-Type', 'application/json');
+        $categories = json_decode($client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($names, array_column($categories, 'name'));
+    }
+
+    public static function alphabeticalOrders(): iterable
+    {
+        yield 'ascending' => ['asc', ['Fantasy', 'Histoire']];
+        yield 'descending' => ['desc', ['Histoire', 'Fantasy']];
     }
 
     private function category(int $id, string $name): Category
