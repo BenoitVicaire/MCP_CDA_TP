@@ -1,0 +1,18 @@
+info:
+  name: profil
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: https://127.0.0.1:8001/api/profil
+  auth:
+    type: bearer
+    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE3OTU2MDU4NDYsImV4cCI6MTc5NTYwOTQ0Niwicm9sZXMiOlsiUk9MRV9VU0VSIl0sInVzZXJuYW1lIjoidXNlcjIwMjZAZXhhbXBsZS5jb20ifQ.Pi1EIXR_5gUbgYWCIu0FMv1LmiCnQNPl0-WHYsmOApMDDE6kGBJMZdnzmNY-BgN_xwU-19AnHgPwvfdMJ3nb8ZMrmrgZSbb2amG7LVlln3obETzVLwJaPDsdhP2jf6HJxxONL2_QlPcE4WxaIBzXmdgb3uq659_DDGLGrEbaG_ljkmsQtTA6qHKLmMAqriUsXBFeOscMui41DtRfPYHqOM_J2trxdgmV2i9ERXlz2dC9rJ2RXu_YY5qhMeSEk4L36nR1YZVZVOlGVR_w9kwTflm54fPur4Ol9tulZqGJbiJxGIc0jTGa2RBnP5Rtj6hFU5Pq37mhMyHwm_z_kaxqKBlefDYEqCTwqrBETUvDZLvY35GQHHsCFkZJ46clv0IANKsBfcxfslYJlVFJwibaVJz_pU1OiQTDvPYeb7WQ2y6UO9OK3jIwYTVocpneUk0mKk5jhuA5k9Lvr0EHh_YzdeOYA30_A27piipsZkJvWGZsaw8rhynaMCal7EDLvG2OReprCw6GV41s2NlAVu4sZKOZsQDSu66yFBvPYO_QRa91wR26xfppmBrlrgFGpIVtA1qx9kkmJ42Y7_nWH2RXTYUtZv1VBMvssW_FLOZCWcUVfydUL3WLCjRfy7dPENFMithe5wlQ9tsd1p92y_PaasdlUfmHA6-NkpE2Mc90CSo
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
